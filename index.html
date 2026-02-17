@@ -3,127 +3,318 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TOEIC Master - Luyện thi chuẩn</title>
-    
+    <title>TOEIC Master - Dữ Liệu Thật</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    
     <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* Tùy chỉnh thanh cuộn cho đẹp */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .flip-card-inner { transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); } /* Hover effect optional */
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800">
-
     <div id="root"></div>
 
     <script type="text/babel">
-        // --- 1. KHAI BÁO THƯ VIỆN & ICON ---
-        const { useState, useEffect, useRef } = React;
-        const { 
-            Send, Award, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, 
-            CheckCircle, X, MessageSquare, RefreshCw, Lock, Star, Map, 
-            Calendar, BarChart3 
-        } = lucide;
+        const { useState, useEffect } = React;
+        const { Award, ChevronLeft, ChevronRight, CheckCircle, X, RefreshCw } = lucide;
 
-        // --- 2. DỮ LIỆU & CẤU HÌNH ---
-        const C = {
-            blue:   { bg:"bg-blue-50",   border:"border-blue-200",   text:"text-blue-700",   btn:"bg-blue-600 hover:bg-blue-700",   bar:"bg-blue-500",   badge:"bg-blue-100 text-blue-700"   },
-            purple: { bg:"bg-purple-50", border:"border-purple-200", text:"text-purple-700", btn:"bg-purple-600 hover:bg-purple-700", bar:"bg-purple-500", badge:"bg-purple-100 text-purple-700" },
-            green:  { bg:"bg-green-50",  border:"border-green-200",  text:"text-green-700",  btn:"bg-green-600 hover:bg-green-700",  bar:"bg-green-500",  badge:"bg-green-100 text-green-700"  },
-            orange: { bg:"bg-orange-50", border:"border-orange-200", text:"text-orange-700", btn:"bg-orange-500 hover:bg-orange-600", bar:"bg-orange-500", badge:"bg-orange-100 text-orange-700" },
-            red:    { bg:"bg-red-50",    border:"border-red-200",    text:"text-red-700",    btn:"bg-red-500 hover:bg-red-600",      bar:"bg-red-500",    badge:"bg-red-100 text-red-700"    },
-            teal:   { bg:"bg-teal-50",   border:"border-teal-200",   text:"text-teal-700",   btn:"bg-teal-600 hover:bg-teal-700",   bar:"bg-teal-500",   badge:"bg-teal-100 text-teal-700"   },
-            indigo: { bg:"bg-indigo-50", border:"border-indigo-200", text:"text-indigo-700", btn:"bg-indigo-600 hover:bg-indigo-700", bar:"bg-indigo-500", badge:"bg-indigo-100 text-indigo-700" },
-            pink:   { bg:"bg-pink-50",   border:"border-pink-200",   text:"text-pink-700",   btn:"bg-pink-500 hover:bg-pink-600",   bar:"bg-pink-500",   badge:"bg-pink-100 text-pink-700"   },
+        // --- 1. DỮ LIỆU TỪ VỰNG (TRÍCH TỪ 600 ESSENTIAL WORDS) ---
+        const FLASHCARD_DECKS = {
+            "Contracts (Hợp đồng)": [
+                { word: "abide by", ipa: "/ə'baid/", type: "v", meaning: "tuân thủ, chịu theo", example: "The two parties agreed to abide by the judge's decision.", vi: "Hai bên đồng ý tuân theo quyết định của tòa án." },
+                { word: "agreement", ipa: "/ə'gri:mənt/", type: "n", meaning: "hợp đồng, giao kèo", example: "According to the agreement, the caterer will also supply the flowers.", vi: "Theo hợp đồng, nhà cung cấp thực phẩm cũng sẽ cung cấp hoa." },
+                { word: "assurance", ipa: "/ə'ʃuərəns/", type: "n", meaning: "sự cam đoan, bảo đảm", example: "The sales associate gave his assurance that the missing keyboard would be replaced.", vi: "Nhân viên bán hàng cam đoan rằng bàn phím bị thiếu sẽ được thay thế." },
+                { word: "cancellation", ipa: "/,kænse'leiʃn/", type: "n", meaning: "sự bãi bỏ, hủy bỏ", example: "The cancellation of her flight caused her problems for the rest of the week.", vi: "Việc hủy chuyến bay đã gây ra vấn đề cho cô ấy trong suốt tuần còn lại." },
+                { word: "determine", ipa: "/di'tə:min/", type: "v", meaning: "quyết định, xác định", example: "After reading the contract, I was still unable to determine if our company was liable for back wages.", vi: "Sau khi đọc hợp đồng, tôi vẫn không thể xác định liệu công ty có chịu trách nhiệm về lương nợ hay không." },
+                { word: "establish", ipa: "/is'tæbliʃ/", type: "v", meaning: "thành lập, thiết lập", example: "The merger of the two companies established a powerful new corporation.", vi: "Việc sáp nhập hai công ty đã thành lập nên một tập đoàn mới hùng mạnh." },
+                { word: "obligate", ipa: "/'ɔbligeit/", type: "v", meaning: "bắt buộc, ép buộc", example: "The contractor was obligated by the contract to work 40 hours a week.", vi: "Nhà thầu bị bắt buộc theo hợp đồng phải làm việc 40 giờ một tuần." },
+                { word: "provision", ipa: "/prə'viʒn/", type: "n", meaning: "điều khoản (hợp đồng)", example: "The contract contains a provision dealing with how to handle payment disputes.", vi: "Hợp đồng có một điều khoản xử lý các tranh chấp thanh toán." }
+            ],
+            "Marketing (Tiếp thị)": [
+                { word: "attract", ipa: "/ə'trækt/", type: "v", meaning: "thu hút, lôi cuốn", example: "The new advertising schedule was designed to attract more customers.", vi: "Lịch trình quảng cáo mới được thiết kế để thu hút nhiều khách hàng hơn." },
+                { word: "compare", ipa: "/kəm'peə/", type: "v", meaning: "so sánh", example: "Once the customer compared the two products, her choice was easy.", vi: "Khi khách hàng so sánh hai sản phẩm, sự lựa chọn của cô ấy trở nên dễ dàng." },
+                { word: "consummate", ipa: "/'kɔnsəmit/", type: "adj", meaning: "tài ba, tuyệt vời", example: "He deals with the public with consummate skill.", vi: "Anh ấy giao thiệp với công chúng bằng kỹ năng tuyệt vời." },
+                { word: "market", ipa: "/'mɑ:kit/", type: "n", meaning: "thị trường", example: "The market for brightly colored clothing was brisk last year.", vi: "Thị trường quần áo màu sắc sặc sỡ rất sôi động vào năm ngoái." }
+            ]
+        };
+
+        // --- 2. DỮ LIỆU BÀI HỌC (TRÍCH TỪ ENGLISH GRAMMAR IN USE) ---
+        const LESSON_CONTENT = {
+            "m1l1": { // Unit 1
+                intro: "Thì Hiện tại tiếp diễn (Present Continuous) dùng để diễn tả hành động đang xảy ra tại thời điểm nói hoặc xung quanh thời điểm nói.",
+                rules: [
+                    { name: "Cấu trúc", formula: "S + am/is/are + V-ing", usage: "I am doing something = Tôi đang ở giữa quá trình làm việc đó.", examples: [{ en: "Please don't make so much noise. I'm trying to work.", vi: "Làm ơn đừng làm ồn. Tôi đang cố làm việc." }] },
+                    { name: "Sự thay đổi", formula: "get, change, become, increase...", usage: "Dùng để nói về sự thay đổi đang diễn ra.", examples: [{ en: "Is your English getting better?", vi: "Tiếng Anh của bạn có đang tốt lên không?" }] }
+                ],
+                exercises: [
+                    { q: "Please be quiet. I ______ (try) to work.", opts: ["am trying", "try", "tried", "have tried"], ans: 0, exp: "Hành động đang diễn ra ngay lúc nói -> Dùng Present Continuous." },
+                    { q: "Look! It ______ (snow).", opts: ["snows", "is snowing", "snowed", "snowing"], ans: 1, exp: "Dấu hiệu 'Look!' -> Đang xảy ra." },
+                    { q: "The population of the world ______ very fast.", opts: ["rises", "is rising", "rose", "has risen"], ans: 1, exp: "Diễn tả sự thay đổi/xu hướng đang diễn ra -> Dùng Present Continuous." }
+                ],
+                tip: "Trong TOEIC Part 1 (Mô tả tranh), thì này dùng rất nhiều để tả hành động của người trong ảnh (e.g., He is holding a pen)."
+            },
+            "m1l2": { // Unit 2
+                intro: "Thì Hiện tại đơn (Present Simple) diễn tả sự thật hiển nhiên, thói quen hoặc sự việc xảy ra thường xuyên.",
+                rules: [
+                    { name: "Cấu trúc", formula: "S + V(s/es)", usage: "Nói về sự thật tổng quát hoặc lặp đi lặp lại.", examples: [{ en: "Nurses look after patients in hospitals.", vi: "Y tá chăm sóc bệnh nhân trong bệnh viện." }] },
+                    { name: "Lịch trình", formula: "Timetables", usage: "Dùng cho lịch tàu xe, máy bay (mang ý nghĩa tương lai).", examples: [{ en: "The train leaves at 7:30 tomorrow morning.", vi: "Tàu rời đi lúc 7:30 sáng mai." }] }
+                ],
+                exercises: [
+                    { q: "The earth ______ round the sun.", opts: ["go", "goes", "is going", "went"], ans: 1, exp: "Sự thật hiển nhiên -> Dùng Present Simple." },
+                    { q: "I usually ______ (go) away at weekends.", opts: ["go", "am going", "goes", "gone"], ans: 0, exp: "Thói quen (usually) -> Dùng Present Simple." }
+                ],
+                tip: "Trong TOEIC Part 5, hãy chú ý các trạng từ tần suất (always, usually, often) để chọn thì này."
+            }
         };
 
         const MODULES = [
-            { id:"m1", week:1, color:"blue", icon:"⏱️", title:"Thì Hiện Tại", desc:"Present Continuous, Simple, Perfect", murphyRef:"Units 1-10", lessons:[ { id:"m1l1", day:1, title:"Present Continuous", murphy:"Units 1-2", toeic:"Part 5" }, { id:"m1l2", day:2, title:"Present Simple", murphy:"Units 3-5", toeic:"Part 5" }, { id:"m1l3", day:3, title:"Present Perfect (1)", murphy:"Units 6-8", toeic:"Part 5-6" }, { id:"m1l4", day:4, title:"Present Perfect Continuous", murphy:"Units 9-10", toeic:"Part 5" }, { id:"m1l5", day:5, title:"Ôn tập tuần 1", murphy:"Review 1-10", toeic:"Part 5-6" }, ] },
-            { id:"m2", week:2, color:"purple", icon:"📅", title:"Thì Quá Khứ", desc:"Past Simple, Continuous, Perfect", murphyRef:"Units 11-17", lessons:[ { id:"m2l1", day:6, title:"Past Simple", murphy:"Units 11-12", toeic:"Part 5" }, { id:"m2l2", day:7, title:"Past Continuous", murphy:"Unit 13", toeic:"Part 5" }, { id:"m2l3", day:8, title:"Past Perfect", murphy:"Units 14-15", toeic:"Part 5-6" }, { id:"m2l4", day:9, title:"Used to", murphy:"Unit 16", toeic:"Part 5" }, { id:"m2l5", day:10, title:"Ôn tập tuần 2", murphy:"Review 11-17", toeic:"Part 5-6" }, ] },
-            { id:"m3", week:3, color:"green", icon:"🔮", title:"Thì Tương Lai", desc:"will, be going to, Future forms", murphyRef:"Units 18-24", lessons:[ { id:"m3l1", day:11, title:"will / shall", murphy:"Units 18-19", toeic:"Part 5" }, { id:"m3l2", day:12, title:"be going to", murphy:"Unit 20", toeic:"Part 5" }, { id:"m3l3", day:13, title:"Present for Future", murphy:"Units 21-22", toeic:"Part 7" }, { id:"m3l4", day:14, title:"Future Continuous & Perfect", murphy:"Units 23-24", toeic:"Part 5" }, { id:"m3l5", day:15, title:"Ôn tập tuần 3", murphy:"Review 18-24", toeic:"Part 5-6" }, ] }
+            { id:"m1", week:1, color:"blue", icon:"⏱️", title:"Hiện Tại (Present)", desc:"Units 1-10", lessons:[ 
+                { id:"m1l1", day:1, title:"Present Continuous (I am doing)", murphy:"Unit 1", toeic:"Part 1, 5" }, 
+                { id:"m1l2", day:2, title:"Present Simple (I do)", murphy:"Unit 2", toeic:"Part 5, 7" },
+                { id:"m1l3", day:3, title:"Present Cont. vs Simple (1)", murphy:"Unit 3", toeic:"Part 5" },
+                { id:"m1l4", day:4, title:"Present Cont. vs Simple (2)", murphy:"Unit 4", toeic:"Part 5" }
+            ]}
         ];
 
-        const SCORE_BANDS = [
-            { range:"0-250", level:"Sơ cấp", color:"bg-red-100 text-red-700" },
-            { range:"255-400", level:"Cơ bản", color:"bg-orange-100 text-orange-700" },
-            { range:"405-600", level:"Trung cấp", color:"bg-yellow-100 text-yellow-700" },
-            { range:"605-780", level:"Khá", color:"bg-blue-100 text-blue-700" },
-            { range:"785-900", level:"Giỏi", color:"bg-green-100 text-green-700" },
-            { range:"905-990", level:"Xuất sắc", color:"bg-purple-100 text-purple-700" },
-        ];
-
-        const FLASHCARD_DECKS = {
-            Business: [
-                { word:"negotiate", ipa:"/nɪɡoʊʃieɪt/", type:"verb", meaning:"đàm phán", example:"We need to negotiate a better contract.", vi:"Chúng ta cần đàm phán hợp đồng tốt hơn." },
-                { word:"agenda", ipa:"/əˈdʒendə/", type:"noun", meaning:"chương trình họp", example:"The meeting agenda was sent out.", vi:"Chương trình họp đã được gửi đi." },
-                { word:"deadline", ipa:"/ˈdedlaɪn/", type:"noun", meaning:"hạn chót", example:"We must meet the deadline.", vi:"Chúng ta phải hoàn thành đúng hạn." },
-                { word:"revenue", ipa:"/ˈrevənuː/", type:"noun", meaning:"doanh thu", example:"Annual revenue increased by 15%.", vi:"Doanh thu hàng năm tăng 15%." }
-            ],
-            Finance: [
-                { word:"budget", ipa:"/ˈbʌdʒɪt/", type:"noun", meaning:"ngân sách", example:"The department exceeded its budget.", vi:"Bộ phận đã vượt ngân sách." },
-                { word:"invoice", ipa:"/ˈɪnvɔɪs/", type:"noun", meaning:"hóa đơn", example:"Please send the invoice by Friday.", vi:"Vui lòng gửi hóa đơn trước thứ Sáu." }
-            ]
-        };
+        // --- 3. LOGIC APP ---
+        const C = { blue: { bg:"bg-blue-50", border:"border-blue-200", text:"text-blue-700", btn:"bg-blue-600 hover:bg-blue-700", bar:"bg-blue-500", badge:"bg-blue-100 text-blue-700" } };
         const VOCAB_TOPICS = Object.keys(FLASHCARD_DECKS);
 
-        const MODES = [
-            { id:"roadmap", label:"🗺️ Lộ Trình", desc:"40 bài – English Grammar in Use" },
-            { id:"calendar", label:"📅 Lịch Học", desc:"Theo dõi ngày học" },
-            { id:"flashcard", label:"🃏 Flashcard", desc:"Ôn từ vựng nhanh" },
-            { id:"chat", label:"💬 Hội Thoại", desc:"Luyện giao tiếp" },
-            { id:"quiz", label:"📝 Bài Tập", desc:"Câu hỏi TOEIC" },
-        ];
+        function LessonPlayer({ lesson, onComplete, onBack }) {
+            const [view, setView] = useState("theory");
+            const [exIdx, setExIdx] = useState(0);
+            const [score, setScore] = useState(0);
+            const [chosen, setChosen] = useState(null);
+            
+            // Lấy dữ liệu từ biến tĩnh, không gọi API nữa
+            const content = LESSON_CONTENT[lesson.id] || { 
+                intro: "Nội dung đang cập nhật từ sách...", rules: [], exercises: [], tip: "Hãy quay lại sau!" 
+            };
 
-        // --- 3. LOGIC LƯU TRỮ (Đã sửa lỗi window.storage) ---
-        const STORAGE_KEY = "toeic-master-v1";
-        const emptyProgress = () => ({ completedLessons:[], studyDates:[], correct:0, total:0 });
+            const handleAnswer = (idx) => {
+                if (chosen !== null) return;
+                setChosen(idx);
+                if (idx === content.exercises[exIdx].ans) setScore(s => s + 1);
+            };
 
-        function loadProgress() {
-            try {
-                const r = localStorage.getItem(STORAGE_KEY);
-                return r ? JSON.parse(r) : emptyProgress();
-            } catch { return emptyProgress(); }
+            const nextEx = () => {
+                if (exIdx + 1 < content.exercises.length) {
+                    setExIdx(e => e + 1); setChosen(null);
+                } else {
+                    setView("result");
+                }
+            };
+
+            if (view === "result") return (
+                <div className="flex flex-col items-center justify-center p-6 bg-white rounded-xl shadow text-center">
+                    <div className="text-5xl mb-4">🏆</div>
+                    <h2 className="text-2xl font-bold mb-2">Hoàn thành!</h2>
+                    <p className="text-gray-500 mb-4">{lesson.title}</p>
+                    <div className="text-3xl font-bold text-blue-600 mb-6">{score}/{content.exercises.length} câu đúng</div>
+                    <button onClick={() => onComplete(lesson.id)} className="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold">Lưu kết quả</button>
+                </div>
+            );
+
+            return (
+                <div className="p-4 max-w-2xl mx-auto h-full flex flex-col">
+                    <button onClick={onBack} className="self-start mb-4 text-sm text-gray-500 flex items-center">← Quay lại</button>
+                    
+                    {view === "theory" ? (
+                        <div className="overflow-y-auto flex-1">
+                            <h2 className="text-2xl font-bold text-blue-700 mb-2">{lesson.title}</h2>
+                            <div className="bg-blue-50 p-4 rounded-xl mb-4 text-sm text-blue-800">{content.intro}</div>
+                            
+                            {content.rules.map((rule, i) => (
+                                <div key={i} className="mb-4 bg-white border border-gray-200 p-4 rounded-xl shadow-sm">
+                                    <h3 className="font-bold text-gray-800 mb-1">{i+1}. {rule.name}</h3>
+                                    <code className="block bg-gray-100 p-2 rounded text-xs text-red-600 font-mono mb-2">{rule.formula}</code>
+                                    <p className="text-sm text-gray-600 mb-2">{rule.usage}</p>
+                                    {rule.examples.map((ex, j) => (
+                                        <div key={j} className="text-xs border-l-2 border-blue-400 pl-2 py-1 bg-blue-50/50">
+                                            <div className="italic">"{ex.en}"</div>
+                                            <div className="text-gray-500">→ {ex.vi}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                            
+                            <button onClick={() => setView("exercise")} className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl mt-4 shadow-lg hover:bg-blue-700">
+                                Làm bài tập ({content.exercises.length} câu) →
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="flex-1 flex flex-col">
+                            <div className="flex justify-between text-sm text-gray-400 mb-2">
+                                <span>Câu {exIdx + 1}/{content.exercises.length}</span>
+                                <span>Điểm: {score}</span>
+                            </div>
+                            <div className="h-1 bg-gray-100 rounded-full mb-6">
+                                <div className="h-1 bg-blue-500 rounded-full transition-all" style={{width: `${((exIdx+1)/content.exercises.length)*100}%`}}></div>
+                            </div>
+                            
+                            <div className="bg-white border p-6 rounded-2xl shadow-sm mb-4">
+                                <p className="text-lg font-medium mb-6">{content.exercises[exIdx].q}</p>
+                                <div className="space-y-3">
+                                    {content.exercises[exIdx].opts.map((opt, i) => (
+                                        <button key={i} onClick={() => handleAnswer(i)} 
+                                            className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                                                chosen === null ? "border-gray-100 hover:border-blue-200" :
+                                                i === content.exercises[exIdx].ans ? "border-green-500 bg-green-50 text-green-700" :
+                                                chosen === i ? "border-red-500 bg-red-50 text-red-700" : "opacity-50"
+                                            }`}>
+                                            {opt}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            {chosen !== null && (
+                                <div className="animate-fade-in">
+                                    <div className="bg-yellow-50 p-3 rounded-lg text-sm text-yellow-800 mb-4">
+                                        💡 {content.exercises[exIdx].exp}
+                                    </div>
+                                    <button onClick={nextEx} className="w-full py-3 bg-gray-800 text-white rounded-xl font-bold">
+                                        {exIdx + 1 === content.exercises.length ? "Xem kết quả" : "Câu tiếp theo →"}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
         }
 
-        function saveProgress(prog) {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch {}
+        function FlashcardMode({ topic, setTopic }) {
+            const [idx, setIdx] = useState(0);
+            const [flipped, setFlipped] = useState(false);
+            const deck = FLASHCARD_DECKS[topic] || [];
+            
+            return (
+                <div className="flex flex-col items-center p-6 h-full">
+                    <div className="flex gap-2 mb-6 overflow-x-auto w-full justify-center pb-2">
+                        {VOCAB_TOPICS.map(t => (
+                            <button key={t} onClick={()=>{setTopic(t);setIdx(0);setFlipped(false)}} 
+                                className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors ${topic===t?"bg-blue-600 text-white shadow-lg":"bg-white border border-gray-200 text-gray-600"}`}>
+                                {t}
+                            </button>
+                        ))}
+                    </div>
+                    
+                    {deck.length > 0 ? (
+                        <div className="w-full max-w-sm flex-1 flex flex-col justify-center">
+                            <div className="relative w-full h-80 perspective group cursor-pointer" onClick={() => setFlipped(!flipped)}>
+                                <div className={`w-full h-full duration-500 preserve-3d absolute ${flipped ? "rotate-y-180" : ""}`} style={{transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)"}}>
+                                    {/* Mặt trước */}
+                                    <div className="absolute w-full h-full backface-hidden bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl shadow-2xl flex flex-col items-center justify-center text-white p-8" style={{backfaceVisibility: "hidden"}}>
+                                        <h3 className="text-4xl font-bold mb-2">{deck[idx].word}</h3>
+                                        <p className="text-blue-200 font-mono text-lg">{deck[idx].ipa}</p>
+                                        <span className="mt-4 px-3 py-1 bg-white/20 rounded-full text-xs font-bold uppercase tracking-wider">{deck[idx].type}</span>
+                                        <p className="mt-8 text-xs text-blue-200 animate-pulse">Chạm để lật</p>
+                                    </div>
+                                    {/* Mặt sau */}
+                                    <div className="absolute w-full h-full backface-hidden bg-white rounded-3xl shadow-2xl border border-gray-100 flex flex-col items-center justify-center p-8 text-center" style={{backfaceVisibility: "hidden", transform: "rotateY(180deg)"}}>
+                                        <h3 className="text-2xl font-bold text-gray-800 mb-4">{deck[idx].meaning}</h3>
+                                        <div className="bg-gray-50 p-4 rounded-xl w-full">
+                                            <p className="text-sm text-gray-600 italic mb-2">"{deck[idx].example}"</p>
+                                            <p className="text-xs text-blue-600 font-medium">→ {deck[idx].vi}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="flex justify-between mt-8 gap-4">
+                                <button onClick={() => { setIdx((idx - 1 + deck.length) % deck.length); setFlipped(false); }} className="flex-1 py-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 font-medium">← Trước</button>
+                                <button onClick={() => { setIdx((idx + 1) % deck.length); setFlipped(false); }} className="flex-1 py-3 bg-blue-600 text-white rounded-xl shadow-lg hover:bg-blue-700 font-bold">Tiếp theo →</button>
+                            </div>
+                            <p className="text-center text-xs text-gray-400 mt-4">{idx + 1} / {deck.length}</p>
+                        </div>
+                    ) : <div className="text-gray-500">Chưa có dữ liệu cho chủ đề này</div>}
+                </div>
+            );
         }
 
-        function todayStr() { return new Date().toISOString().slice(0, 10); }
+        // --- APP SHELL ---
+        function App() {
+            const [mode, setMode] = useState("roadmap");
+            const [activeLesson, setActiveLesson] = useState(null);
+            const [flashTopic, setFlashTopic] = useState(VOCAB_TOPICS[0]);
 
-        function calcStreak(dates) {
-            const s = new Set(dates);
-            let count = 0;
-            const d = new Date();
-            for (let i = 0; i < 365; i++) {
-                if (!s.has(d.toISOString().slice(0, 10))) break;
-                count++;
-                d.setDate(d.getDate() - 1);
-            }
-            return count;
+            return (
+                <div className="flex h-screen bg-gray-50 font-sans overflow-hidden">
+                    {/* Sidebar */}
+                    <div className="w-64 bg-white border-r hidden md:flex flex-col">
+                        <div className="p-6 bg-blue-700 text-white">
+                            <h1 className="text-xl font-bold flex items-center gap-2"><Award className="w-6 h-6"/> TOEIC Master</h1>
+                            <p className="text-xs text-blue-200 mt-1 opacity-80">Dữ liệu từ sách Murphy & 600 Words</p>
+                        </div>
+                        <nav className="p-4 space-y-2 flex-1">
+                            <button onClick={()=>setMode("roadmap")} className={`w-full text-left p-3 rounded-xl transition-all ${mode==="roadmap"?"bg-blue-50 text-blue-700 font-bold":"text-gray-600 hover:bg-gray-50"}`}>🗺️ Lộ trình Ngữ pháp</button>
+                            <button onClick={()=>setMode("flashcard")} className={`w-full text-left p-3 rounded-xl transition-all ${mode==="flashcard"?"bg-blue-50 text-blue-700 font-bold":"text-gray-600 hover:bg-gray-50"}`}>🃏 Học Từ vựng</button>
+                        </nav>
+                    </div>
+
+                    {/* Main Content */}
+                    <div className="flex-1 flex flex-col relative">
+                        {/* Mobile Header */}
+                        <div className="md:hidden bg-white p-4 border-b flex justify-between items-center shadow-sm z-10">
+                            <span className="font-bold text-blue-700">TOEIC Master</span>
+                            <select value={mode} onChange={(e)=>setMode(e.target.value)} className="bg-gray-100 rounded-lg px-2 py-1 text-sm">
+                                <option value="roadmap">Lộ trình</option>
+                                <option value="flashcard">Từ vựng</option>
+                            </select>
+                        </div>
+
+                        <div className="flex-1 overflow-hidden relative">
+                            {mode === "roadmap" && !activeLesson && (
+                                <div className="p-6 overflow-y-auto h-full">
+                                    <div className="max-w-3xl mx-auto">
+                                        <h2 className="text-2xl font-bold text-gray-800 mb-6">Lộ trình học (Murphy)</h2>
+                                        {MODULES.map(mod => (
+                                            <div key={mod.id} className="mb-6 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                                                <div className="p-4 bg-gray-50 border-b flex justify-between items-center">
+                                                    <div>
+                                                        <h3 className="font-bold text-gray-800">{mod.title}</h3>
+                                                        <p className="text-xs text-gray-500">{mod.desc}</p>
+                                                    </div>
+                                                    <span className="bg-white px-3 py-1 rounded-full text-xs border shadow-sm">{mod.lessons.length} bài</span>
+                                                </div>
+                                                <div>
+                                                    {mod.lessons.map(lesson => (
+                                                        <div key={lesson.id} className="p-4 border-b last:border-0 flex justify-between items-center hover:bg-gray-50 transition-colors">
+                                                            <div>
+                                                                <div className="font-medium text-gray-700">{lesson.title}</div>
+                                                                <div className="text-xs text-gray-400 mt-1">{lesson.murphy} · {lesson.toeic}</div>
+                                                            </div>
+                                                            <button onClick={() => setActiveLesson(lesson)} className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm font-bold hover:bg-blue-200">Học ngay</button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {mode === "roadmap" && activeLesson && (
+                                <LessonPlayer lesson={activeLesson} onBack={() => setActiveLesson(null)} onComplete={() => {alert("Đã lưu!"); setActiveLesson(null);}} />
+                            )}
+
+                            {mode === "flashcard" && <FlashcardMode topic={flashTopic} setTopic={setFlashTopic} />}
+                        </div>
+                    </div>
+                </div>
+            );
         }
 
-        // --- 4. CÁC COMPONENTS ---
-        
-        function CalendarMode({ studyDates }) {
-            const now = new Date();
-            const [cal, setCal] = useState({ year: now.getFullYear(), month: now.getMonth() });
-            const studySet = new Set(studyDates);
-            const today = todayStr();
-            const streak = calcStreak(studyDates);
-
-            const daysInMonth = new Date(cal.year, cal.month + 1, 0).getDate();
-            const firstDay = new Date(cal.year, cal.month, 1).getDay();
-            const monthLabel = new Date(cal.year, cal.month).toLocaleString("vi-VN", { month:"long", year:"numeric" });
-            const mm = String(cal.month + 1).padStart(2, "0");
-
-            const prev = () => setCal(c => { const d = new Date(c.
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
