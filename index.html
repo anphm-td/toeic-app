@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC Master - Luyện thi chuẩn</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Tùy chỉnh thanh cuộn cho đẹp */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- 1. KHAI BÁO THƯ VIỆN & ICON ---
+        const { useState, useEffect, useRef } = React;
+        const { 
+            Send, Award, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, 
+            CheckCircle, X, MessageSquare, RefreshCw, Lock, Star, Map, 
+            Calendar, BarChart3 
+        } = lucide;
+
+        // --- 2. DỮ LIỆU & CẤU HÌNH ---
+        const C = {
+            blue:   { bg:"bg-blue-50",   border:"border-blue-200",   text:"text-blue-700",   btn:"bg-blue-600 hover:bg-blue-700",   bar:"bg-blue-500",   badge:"bg-blue-100 text-blue-700"   },
+            purple: { bg:"bg-purple-50", border:"border-purple-200", text:"text-purple-700", btn:"bg-purple-600 hover:bg-purple-700", bar:"bg-purple-500", badge:"bg-purple-100 text-purple-700" },
+            green:  { bg:"bg-green-50",  border:"border-green-200",  text:"text-green-700",  btn:"bg-green-600 hover:bg-green-700",  bar:"bg-green-500",  badge:"bg-green-100 text-green-700"  },
+            orange: { bg:"bg-orange-50", border:"border-orange-200", text:"text-orange-700", btn:"bg-orange-500 hover:bg-orange-600", bar:"bg-orange-500", badge:"bg-orange-100 text-orange-700" },
+            red:    { bg:"bg-red-50",    border:"border-red-200",    text:"text-red-700",    btn:"bg-red-500 hover:bg-red-600",      bar:"bg-red-500",    badge:"bg-red-100 text-red-700"    },
+            teal:   { bg:"bg-teal-50",   border:"border-teal-200",   text:"text-teal-700",   btn:"bg-teal-600 hover:bg-teal-700",   bar:"bg-teal-500",   badge:"bg-teal-100 text-teal-700"   },
+            indigo: { bg:"bg-indigo-50", border:"border-indigo-200", text:"text-indigo-700", btn:"bg-indigo-600 hover:bg-indigo-700", bar:"bg-indigo-500", badge:"bg-indigo-100 text-indigo-700" },
+            pink:   { bg:"bg-pink-50",   border:"border-pink-200",   text:"text-pink-700",   btn:"bg-pink-500 hover:bg-pink-600",   bar:"bg-pink-500",   badge:"bg-pink-100 text-pink-700"   },
+        };
+
+        const MODULES = [
+            { id:"m1", week:1, color:"blue", icon:"⏱️", title:"Thì Hiện Tại", desc:"Present Continuous, Simple, Perfect", murphyRef:"Units 1-10", lessons:[ { id:"m1l1", day:1, title:"Present Continuous", murphy:"Units 1-2", toeic:"Part 5" }, { id:"m1l2", day:2, title:"Present Simple", murphy:"Units 3-5", toeic:"Part 5" }, { id:"m1l3", day:3, title:"Present Perfect (1)", murphy:"Units 6-8", toeic:"Part 5-6" }, { id:"m1l4", day:4, title:"Present Perfect Continuous", murphy:"Units 9-10", toeic:"Part 5" }, { id:"m1l5", day:5, title:"Ôn tập tuần 1", murphy:"Review 1-10", toeic:"Part 5-6" }, ] },
+            { id:"m2", week:2, color:"purple", icon:"📅", title:"Thì Quá Khứ", desc:"Past Simple, Continuous, Perfect", murphyRef:"Units 11-17", lessons:[ { id:"m2l1", day:6, title:"Past Simple", murphy:"Units 11-12", toeic:"Part 5" }, { id:"m2l2", day:7, title:"Past Continuous", murphy:"Unit 13", toeic:"Part 5" }, { id:"m2l3", day:8, title:"Past Perfect", murphy:"Units 14-15", toeic:"Part 5-6" }, { id:"m2l4", day:9, title:"Used to", murphy:"Unit 16", toeic:"Part 5" }, { id:"m2l5", day:10, title:"Ôn tập tuần 2", murphy:"Review 11-17", toeic:"Part 5-6" }, ] },
+            { id:"m3", week:3, color:"green", icon:"🔮", title:"Thì Tương Lai", desc:"will, be going to, Future forms", murphyRef:"Units 18-24", lessons:[ { id:"m3l1", day:11, title:"will / shall", murphy:"Units 18-19", toeic:"Part 5" }, { id:"m3l2", day:12, title:"be going to", murphy:"Unit 20", toeic:"Part 5" }, { id:"m3l3", day:13, title:"Present for Future", murphy:"Units 21-22", toeic:"Part 7" }, { id:"m3l4", day:14, title:"Future Continuous & Perfect", murphy:"Units 23-24", toeic:"Part 5" }, { id:"m3l5", day:15, title:"Ôn tập tuần 3", murphy:"Review 18-24", toeic:"Part 5-6" }, ] }
+        ];
+
+        const SCORE_BANDS = [
+            { range:"0-250", level:"Sơ cấp", color:"bg-red-100 text-red-700" },
+            { range:"255-400", level:"Cơ bản", color:"bg-orange-100 text-orange-700" },
+            { range:"405-600", level:"Trung cấp", color:"bg-yellow-100 text-yellow-700" },
+            { range:"605-780", level:"Khá", color:"bg-blue-100 text-blue-700" },
+            { range:"785-900", level:"Giỏi", color:"bg-green-100 text-green-700" },
+            { range:"905-990", level:"Xuất sắc", color:"bg-purple-100 text-purple-700" },
+        ];
+
+        const FLASHCARD_DECKS = {
+            Business: [
+                { word:"negotiate", ipa:"/nɪɡoʊʃieɪt/", type:"verb", meaning:"đàm phán", example:"We need to negotiate a better contract.", vi:"Chúng ta cần đàm phán hợp đồng tốt hơn." },
+                { word:"agenda", ipa:"/əˈdʒendə/", type:"noun", meaning:"chương trình họp", example:"The meeting agenda was sent out.", vi:"Chương trình họp đã được gửi đi." },
+                { word:"deadline", ipa:"/ˈdedlaɪn/", type:"noun", meaning:"hạn chót", example:"We must meet the deadline.", vi:"Chúng ta phải hoàn thành đúng hạn." },
+                { word:"revenue", ipa:"/ˈrevənuː/", type:"noun", meaning:"doanh thu", example:"Annual revenue increased by 15%.", vi:"Doanh thu hàng năm tăng 15%." }
+            ],
+            Finance: [
+                { word:"budget", ipa:"/ˈbʌdʒɪt/", type:"noun", meaning:"ngân sách", example:"The department exceeded its budget.", vi:"Bộ phận đã vượt ngân sách." },
+                { word:"invoice", ipa:"/ˈɪnvɔɪs/", type:"noun", meaning:"hóa đơn", example:"Please send the invoice by Friday.", vi:"Vui lòng gửi hóa đơn trước thứ Sáu." }
+            ]
+        };
+        const VOCAB_TOPICS = Object.keys(FLASHCARD_DECKS);
+
+        const MODES = [
+            { id:"roadmap", label:"🗺️ Lộ Trình", desc:"40 bài – English Grammar in Use" },
+            { id:"calendar", label:"📅 Lịch Học", desc:"Theo dõi ngày học" },
+            { id:"flashcard", label:"🃏 Flashcard", desc:"Ôn từ vựng nhanh" },
+            { id:"chat", label:"💬 Hội Thoại", desc:"Luyện giao tiếp" },
+            { id:"quiz", label:"📝 Bài Tập", desc:"Câu hỏi TOEIC" },
+        ];
+
+        // --- 3. LOGIC LƯU TRỮ (Đã sửa lỗi window.storage) ---
+        const STORAGE_KEY = "toeic-master-v1";
+        const emptyProgress = () => ({ completedLessons:[], studyDates:[], correct:0, total:0 });
+
+        function loadProgress() {
+            try {
+                const r = localStorage.getItem(STORAGE_KEY);
+                return r ? JSON.parse(r) : emptyProgress();
+            } catch { return emptyProgress(); }
+        }
+
+        function saveProgress(prog) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch {}
+        }
+
+        function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+        function calcStreak(dates) {
+            const s = new Set(dates);
+            let count = 0;
+            const d = new Date();
+            for (let i = 0; i < 365; i++) {
+                if (!s.has(d.toISOString().slice(0, 10))) break;
+                count++;
+                d.setDate(d.getDate() - 1);
+            }
+            return count;
+        }
+
+        // --- 4. CÁC COMPONENTS ---
+        
+        function CalendarMode({ studyDates }) {
+            const now = new Date();
+            const [cal, setCal] = useState({ year: now.getFullYear(), month: now.getMonth() });
+            const studySet = new Set(studyDates);
+            const today = todayStr();
+            const streak = calcStreak(studyDates);
+
+            const daysInMonth = new Date(cal.year, cal.month + 1, 0).getDate();
+            const firstDay = new Date(cal.year, cal.month, 1).getDay();
+            const monthLabel = new Date(cal.year, cal.month).toLocaleString("vi-VN", { month:"long", year:"numeric" });
+            const mm = String(cal.month + 1).padStart(2, "0");
+
+            const prev = () => setCal(c => { const d = new Date(c.
